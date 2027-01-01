@@ -6,7 +6,15 @@ Ask a plain English business question and get the SQL, a chart, a table, and a s
 
 ## How well it works
 
-The eval score is added here only after a real run. No score is listed yet.
+On 2027-01-01, `claude-sonnet-5-6` was run against the live app at https://ask-your-data.apps.grok.bot.
+
+| Check | Result |
+| --- | --- |
+| Known-answer questions | 30 of 30 passed |
+| Refuse or cannot-answer checks | 6 of 6 passed |
+| Misses | None in this run |
+
+The saved run is `evals/results/latest.json`. It records the date, the model, and the result for every case.
 
 ## How it works
 
@@ -56,6 +64,12 @@ npm run eval
 ```
 
 Each run is saved in `evals/results/` with the date, the model, and the result for every case.
+
+To run the same checks against a live app that already has the key:
+
+```bash
+ASK_YOUR_DATA_URL=https://ask-your-data.apps.grok.bot npm run eval
+```
 
 ## Tech stack
 

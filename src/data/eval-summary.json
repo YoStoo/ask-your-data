@@ -1,4 +1,10 @@
 {
-  "ran": false,
-  "note": "Eval score is filled only after a real run."
+  "ran": true,
+  "date": "2027-01-01",
+  "model": "claude-sonnet-5-6",
+  "answerPassed": 30,
+  "answerTotal": 30,
+  "refusePassed": 6,
+  "refuseTotal": 6,
+  "misses": []
 }

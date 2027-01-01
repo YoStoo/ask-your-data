@@ -16,20 +16,33 @@ type CaseResult = {
 };
 
 async function askRemote(baseUrl: string, question: string) {
-  const response = await fetch(`${baseUrl}/api/ask`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ question }),
-  });
-  if (!response.ok) {
-    throw new Error(`Remote ask failed (${response.status}) for: ${question}`);
+  for (let attempt = 1; attempt <= 8; attempt += 1) {
+    const response = await fetch(`${baseUrl}/api/ask`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ question }),
+    });
+    const text = await response.text();
+    if (response.status === 429) {
+      await new Promise((resolve) => setTimeout(resolve, 15_000));
+      continue;
+    }
+    if (!response.ok) {
+      throw new Error(`Remote ask failed (${response.status}) for: ${question}. ${text.slice(0, 200)}`);
+    }
+    const payload = JSON.parse(text) as {
+      status: string;
+      explanation: string;
+      rows: Record<string, string | number | null>[];
+      sql: string | null;
+    };
+    const detail = `${payload.status} ${payload.explanation}`.toLowerCase();
+    if (detail.includes("401") && (detail.includes("x-api-key") || detail.includes("invalid"))) {
+      throw new Error("ANTHROPIC_KEY_REJECTED");
+    }
+    return payload;
   }
-  return (await response.json()) as {
-    status: string;
-    explanation: string;
-    rows: Record<string, string | number | null>[];
-    sql: string | null;
-  };
+  throw new Error(`Remote ask stayed rate limited for: ${question}`);
 }
 
 async function main() {
@@ -47,6 +60,9 @@ async function main() {
     const answer = remote
       ? await askRemote(remote, testCase.question)
       : await answerQuestion(testCase.question);
+    if (remote) {
+      await new Promise((resolve) => setTimeout(resolve, 3500));
+    }
     const grade = gradeCase(testCase, answer);
     results.push({
       id: testCase.id,

@@ -46,7 +46,7 @@ export default function AboutPage() {
                 scored questions correctly and handled {evalSummary.refusePassed} of {evalSummary.refuseTotal} refuse or
                 cannot-answer checks.
               </p>
-              {evalSummary.misses && evalSummary.misses.length > 0 && (
+              {evalSummary.misses && evalSummary.misses.length > 0 ? (
                 <ul className="list-disc space-y-1 pl-5">
                   {evalSummary.misses.slice(0, 2).map((miss) => (
                     <li key={miss.id}>
@@ -54,6 +54,8 @@ export default function AboutPage() {
                     </li>
                   ))}
                 </ul>
+              ) : (
+                <p>This run had no misses.</p>
               )}
             </div>
           ) : (
